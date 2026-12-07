@@ -216,7 +216,7 @@ try{
  "float yaw=uM.x*.26+.025*sin(uT*.22),pitch=-uM.y*.17+.018*sin(uT*.19);",
  "float ca=cos(yaw),sa=sin(yaw),cb=cos(pitch),sb=sin(pitch);",
  "vec3 q=vec3(ca*p.x+sa*p.z,p.y,-sa*p.x+ca*p.z);q=vec3(q.x,cb*q.y-sb*q.z,sb*q.y+cb*q.z);",
- "float depth=6.3-q.z;float focalX=uA<1.0?1.45:3.05;float focalY=uA<1.0?2.45:3.05;",
+ "float depth=6.3-q.z;float focalX=uA<1.0?2.0*uA:3.05;float focalY=uA<1.0?2.45:3.05;",
  "gl_Position=vec4(q.x*focalX/uA,q.y*focalY,-q.z*.10,depth);",
  "gl_PointSize=aSize*uPS*(6.3/depth);vC=aC;vAlpha=aAlpha*(.78+.22*sin(uT*1.5+aSeed*17.0));vSeed=aSeed;vPoint=uPoint;}"
  ].join("\n");
