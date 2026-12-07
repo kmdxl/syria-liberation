@@ -196,7 +196,7 @@ function startFallback(reason){
      var rowCount=Math.min(columns,particleCount-row*columns);
      var x=-2.44+(col+rand(.14,.86))/rowCount*4.88;
      var y=y0-.37+(row+rand(.14,.86))/rows*.74;
-     var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),cc.slice(),rand(1.8,3.9),Math.min(1,v+.08),band);
+     var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),cc.slice(),rand(3.0,4.8),Math.min(1,v+.08),band);
     }
    }else{
     for(var i=0;i<particleCount;i++){
@@ -280,7 +280,7 @@ try{
  "vec3 q=vec3(ca*p.x+sa*p.z,p.y,-sa*p.x+ca*p.z);q=vec3(q.x,cb*q.y-sb*q.z,sb*q.y+cb*q.z);",
  "float depth=6.3-q.z;float focalX=uA<1.0?2.0*uA:3.05;float focalY=uA<1.0?2.45:3.05;",
  "gl_Position=vec4(q.x*focalX/uA,q.y*focalY,-q.z*.10,depth);",
- "gl_PointSize=aSize*uPS*(6.3/depth);vC=aC;vAlpha=aAlpha*(.88+.12*sin(uT*1.5+aSeed*17.0));vSeed=aSeed;vPoint=uPoint;}"
+ "float blackStripe=(uPoint>.5&&p.y<-.01&&p.y>-.78&&abs(p.x)<2.46)?1.55:1.0;gl_PointSize=aSize*uPS*(6.3/depth)*blackStripe;vC=aC;vAlpha=aAlpha*(.88+.12*sin(uT*1.5+aSeed*17.0));vSeed=aSeed;vPoint=uPoint;}"
  ].join("\n");
  var fs=[
  "precision mediump float;varying vec3 vC;varying float vAlpha;varying float vSeed;varying float vPoint;",
