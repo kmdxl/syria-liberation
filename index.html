@@ -191,6 +191,13 @@ function startFallback(reason){
  var fw=4.9,fh=2.35,stars=[starPolygon(-1.28,.392,.255,.112),starPolygon(0,.392,.255,.112),starPolygon(1.28,.392,.255,.112)];
  function col(band){if(band===0)return[64,226,112];if(band===1)return[248,250,255];return[24,28,32];}
  function inAnyStar(x,y){for(var s=0;s<3;s++)if(pointInPolygon(x,y,stars[s]))return true;return false;}
+ function nearAnyStar(x,y){
+  if(inAnyStar(x,y))return true;
+  for(var s=0;s<3;s++){var poly=stars[s];for(var j=0;j<poly.length;j++){
+   var a=poly[j],b=poly[(j+1)%poly.length],dx=b[0]-a[0],dy=b[1]-a[1],q=((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy);
+   q=Math.max(0,Math.min(1,q));var ex=x-(a[0]+q*dx),ey=y-(a[1]+q*dy);if(ex*ex+ey*ey<.0012)return true;
+  }}return false;
+ }
  function addPoint(x,y,z,color,size,alpha,kind){points.push({x:x,y:y,z:z,color:color,size:size,alpha:alpha,kind:kind||0,sx:0,sy:0});}
  function makeScene(){
   points=[];links=[];strands=[];
@@ -210,7 +217,7 @@ function startFallback(reason){
      var x=-2.46+step/145*4.92;
      var y=base+Math.sin(x*1.55+phase)*amp+Math.sin(x*3.3+phase*1.8)*amp*.28;
      var p={x:x,y:y,z:rand(-.015,.015),color:cc.slice(),alpha:rand(.12,.42)};
-     if(prev&&!(band===1&&inAnyStar((prev.x+x)*.5,(prev.y+y)*.5)))strands.push([prev,p]);prev=p;
+     if(prev&&!(band===1&&nearAnyStar((prev.x+x)*.5,(prev.y+y)*.5)))strands.push([prev,p]);prev=p;
     }
    }
   }
