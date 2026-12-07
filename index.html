@@ -196,7 +196,7 @@ function startFallback(reason){
      var rowCount=Math.min(columns,particleCount-row*columns);
      var x=-2.44+(col+rand(.14,.86))/rowCount*4.88;
      var y=y0-.37+(row+rand(.14,.86))/rows*.74;
-     var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),cc.slice(),rand(1.45,3.25),Math.min(1,v+.08),band);
+     var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),cc.slice(),rand(1.8,3.9),Math.min(1,v+.08),band);
     }
    }else{
     for(var i=0;i<particleCount;i++){
@@ -328,7 +328,7 @@ try{
      var rowCount=Math.min(columns,particleCount-row*columns);
      var x=-2.44+(col+rand(.14,.86))/rowCount*4.88;
      var y=y0-.375+(row+rand(.14,.86))/rows*.75;
-     var color=baseColor(band),size=rand(1.65,3.0),alpha=rand(.84,.94);
+     var color=baseColor(band),size=rand(2.0,3.6),alpha=rand(.84,.94);
      pushPoint(x,y,rand(-.045,.045),color,size,alpha);
     }
    }else{
