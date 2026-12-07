@@ -67,7 +67,7 @@ function drawBlackStripeAtmosphere(){
  var portrait=h>w,aspect=w/h,focalY=portrait?2.45:3.05,focalX=portrait?2*aspect:3.05;
  var halfW=(w*.5)*(2.45*focalX/(aspect*6.3));
  var projection=h*.5*focalY/6.3;
- var centerY=h*(portrait?.58:.55)+projection*.391;
+ var centerY=h*.5+projection*.391;
  var halfBand=projection*.375;
  ctx.save();
  ctx.globalCompositeOperation="screen";
@@ -225,7 +225,7 @@ function startFallback(reason){
  }
  function projectPoint(point,ca,sa,cb,sb,focalX,focalY){
   var phase=point.x*1.45+point.y*.85;
-  var wave=.18*Math.sin(phase-t*1.08)+.052*Math.sin(phase*2.4-t*1.7)+.018*Math.sin(point.x*7.7+t*1.8);
+  var wave=.19*Math.sin(phase-t*1.08)+.055*Math.sin(phase*2.4-t*1.7+point.y*.7)+.018*Math.sin(point.x*7.7+t*1.8+point.y*2.0);
   var x=point.x+.025*Math.sin(point.y*3+t*.42+phase);
   var y=point.y+.034*Math.sin(phase-t*1.08);
   var z=point.z+wave;
@@ -243,7 +243,7 @@ function startFallback(reason){
  function frame(now){
   var dt=Math.min(.04,(now-last)/1000);last=now;if(!paused)t+=dt;mx+=(tx-mx)*.045;my+=(ty-my)*.045;
   var aspect=W/H,focalX=aspect<1?2.0*aspect:3.05,focalY=aspect<1?2.45:3.05;
-  var yaw=mx*.26+.025*Math.sin(t*.22),pitch=-my*.17;
+  var yaw=mx*.26+.025*Math.sin(t*.22),pitch=-my*.17+.018*Math.sin(t*.19);
   var ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
   for(var i=0;i<points.length;i++)projectPoint(points[i],ca,sa,cb,sb,focalX,focalY);
   c.clearRect(0,0,W,H);c.globalCompositeOperation="source-over";
