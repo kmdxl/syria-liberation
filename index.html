@@ -182,7 +182,7 @@ function startFallback(reason){
    var sx=aspect<1?scale*.94:scale,sy=aspect<1?scale*1.02:scale;
    p.sx=cx+rx*sx*persp;p.sy=cy-ry*sy*persp;
   }
-  c.clearRect(0,0,W,H);c.globalCompositeOperation="lighter";
+  c.clearRect(0,0,W,H);c.globalCompositeOperation="source-over";
   c.strokeStyle="rgba(185,226,222,.20)";c.lineWidth=.65;c.beginPath();
   for(var j=0;j<strands.length;j++){
    var line=strands[j],a=line[0],b=line[1],x1=a.x,y1=a.y,x2=b.x,y2=b.y;
