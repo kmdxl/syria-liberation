@@ -175,7 +175,7 @@ ctx.fillStyle="#03040a";ctx.fillRect(0,0,w,h);requestAnimationFrame(frame);
 <script>
 (function(){
 "use strict";
-var TAU=Math.PI*2;
+var TAU=Math.PI*2,fallbackStarted=false;
 function rand(a,b){return a+Math.random()*(b-a);}
 function pointInPolygon(x,y,poly){var hit=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var a=poly[i],b=poly[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/((b[1]-a[1])||1e-8)+a[0]))hit=!hit;}return hit;}
 function starPolygon(cx,cy,outer,inner){var p=[];for(var i=0;i<10;i++){var r=i%2===0?outer:inner,a=-Math.PI/2+i*Math.PI/5;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}return p;}
@@ -187,7 +187,7 @@ function startFallback(reason){
  canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none";
  document.body.insertBefore(canvas,document.querySelector(".date"));
  var c=canvas.getContext("2d",{alpha:true});if(!c)return;
- var W=1,H=1,dpr=1,points=[],links=[],strands=[],t=0,last=performance.now(),mx=0,my=0,tx=0,ty=0,fallbackStarted=false;
+ var W=1,H=1,dpr=1,points=[],links=[],strands=[],t=0,last=performance.now(),mx=0,my=0,tx=0,ty=0;
  var fw=4.9,fh=2.35,stars=[starPolygon(-1.28,.392,.255,.112),starPolygon(0,.392,.255,.112),starPolygon(1.28,.392,.255,.112)];
  function col(band){if(band===0)return[64,226,112];if(band===1)return[248,250,255];return[24,28,32];}
  function inAnyStar(x,y){for(var s=0;s<3;s++)if(pointInPolygon(x,y,stars[s]))return true;return false;}
