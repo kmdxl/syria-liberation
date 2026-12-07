@@ -10,9 +10,9 @@ The environment uses a deep-space palette, subtle nebula clouds, distant star du
 
 ## Scene systems
 
-- WebGL particle field and flowing light filaments for the flag.
+- Dense WebGL particle field (64,000 base particles per stripe) and flowing light filaments for the flag.
 - Independent Canvas 2D cosmic background and fireworks engine.
-- Canvas 2D fallback for browsers where WebGL is unavailable.
+- Canvas 2D fallback for browsers where WebGL is unavailable, with a lower-cost but denser particle field.
 - Pointer movement subtly changes the viewing angle.
 - Press **Space** to pause or resume the flag animation. Fireworks and the cosmic background continue independently.
 
