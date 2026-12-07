@@ -186,35 +186,12 @@ function startFallback(reason){
   points=[];links=[];strands=[];
   for(var band=0;band<3;band++){
    var y0=1.175-band*.783,cc=col(band);
-   var particleCount=band===2?20800:18500;
-   if(band===2){
-    // Use the same even-coverage distribution in the Canvas fallback.
-    var columns=Math.ceil(Math.sqrt(particleCount*4.88/.74));
-    var rows=Math.ceil(particleCount/columns);
-    for(var i=0;i<particleCount;i++){
-     var row=Math.floor(i/columns),col=i%columns;
-     var rowCount=Math.min(columns,particleCount-row*columns);
-     var x=-2.44+(col+rand(.14,.86))/rowCount*4.88;
-     var y=y0-.37+(row+rand(.14,.86))/rows*.74;
-     var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),cc.slice(),rand(.7,1.15),Math.min(.34,v*.26),band);
-    }
-    // Larger foreground grains sit between the fine dust particles.
-    var accentCount=3200;
-    var accentColumns=Math.ceil(Math.sqrt(accentCount*4.88/.74));
-    var accentRows=Math.ceil(accentCount/accentColumns);
-    for(var accent=0;accent<accentCount;accent++){
-     var accentRow=Math.floor(accent/accentColumns),accentCol=accent%accentColumns;
-     var accentRowCount=Math.min(accentColumns,accentCount-accentRow*accentColumns);
-     var ax=-2.44+(accentCol+rand(.12,.88))/accentRowCount*4.88;
-     var ay=y0-.37+(accentRow+rand(.12,.88))/accentRows*.74;
-     addPoint(ax,ay,rand(-.035,.035),cc.slice(),rand(5.8,7.2),rand(.86,.96),5);
-    }
-   }else{
-    for(var i=0;i<particleCount;i++){
-     var x=rand(-2.44,2.44),y=y0+rand(-.37,.37),color=cc.slice();
-     if(band===1&&inAnyStar(x,y))continue;
-     var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),color,rand(1.45,3.25),Math.min(1,v+.08),band);
-    }
+   var particleCount=18500;
+   for(var i=0;i<particleCount;i++){
+    var x=rand(-2.44,2.44),y=y0+rand(-.37,.37),color=cc.slice();
+    if(band===1&&inAnyStar(x,y))continue;
+    var v=rand(.66,1.22);
+    addPoint(x,y,rand(-.045,.045),color,rand(1.45,3.25),Math.min(1,v+.08),band);
    }
    for(var r=0;r<34;r++){
     var phase=rand(0,TAU),base=y0+rand(-.32,.32),amp=rand(.018,.105),prev=null;
@@ -291,7 +268,7 @@ try{
  "vec3 q=vec3(ca*p.x+sa*p.z,p.y,-sa*p.x+ca*p.z);q=vec3(q.x,cb*q.y-sb*q.z,sb*q.y+cb*q.z);",
  "float depth=6.3-q.z;float focalX=uA<1.0?2.0*uA:3.05;float focalY=uA<1.0?2.45:3.05;",
  "gl_Position=vec4(q.x*focalX/uA,q.y*focalY,-q.z*.10,depth);",
- "float blackStripe=(uPoint>.5&&p.y<-.01&&p.y>-.78&&abs(p.x)<2.46)?1.55:1.0;gl_PointSize=aSize*uPS*(6.3/depth)*blackStripe;vC=aC;vAlpha=aAlpha*(.88+.12*sin(uT*1.5+aSeed*17.0));vSeed=aSeed;vPoint=uPoint;}"
+ "gl_PointSize=aSize*uPS*(6.3/depth);vC=aC;vAlpha=aAlpha*(.88+.12*sin(uT*1.5+aSeed*17.0));vSeed=aSeed;vPoint=uPoint;}"
  ].join("\n");
  var fs=[
  "precision mediump float;varying vec3 vC;varying float vAlpha;varying float vSeed;varying float vPoint;",
@@ -329,39 +306,14 @@ try{
  function addParticles(){
   for(var band=0;band<3;band++){
    var y0=1.175-band*.783;
-   var particleCount=band===2?72000:64000;
-   if(band===2){
-    // Jittered 2D cells give the dark band even coverage instead of random clumps.
-    var columns=Math.ceil(Math.sqrt(particleCount*4.88/.75));
-    var rows=Math.ceil(particleCount/columns);
-    for(var i=0;i<particleCount;i++){
-     var row=Math.floor(i/columns),col=i%columns;
-     var rowCount=Math.min(columns,particleCount-row*columns);
-     var x=-2.44+(col+rand(.14,.86))/rowCount*4.88;
-     var y=y0-.375+(row+rand(.14,.86))/rows*.75;
-     var color=baseColor(band),size=rand(.55,1.05),alpha=rand(.18,.30);
-     pushPoint(x,y,rand(-.045,.045),color,size,alpha);
-    }
-    // A separate, more widely spaced layer keeps the large charcoal grains readable.
-    var accentCount=3200;
-    var accentColumns=Math.ceil(Math.sqrt(accentCount*4.88/.75));
-    var accentRows=Math.ceil(accentCount/accentColumns);
-    for(var accent=0;accent<accentCount;accent++){
-     var accentRow=Math.floor(accent/accentColumns),accentCol=accent%accentColumns;
-     var accentRowCount=Math.min(accentColumns,accentCount-accentRow*accentColumns);
-     var ax=-2.44+(accentCol+rand(.12,.88))/accentRowCount*4.88;
-     var ay=y0-.375+(accentRow+rand(.12,.88))/accentRows*.75;
-     var accentColor=baseColor(band);
-     pushPoint(ax,ay,rand(-.035,.035),accentColor,rand(3.0,4.2),rand(.82,.94));
-    }
-   }else{
-    for(var i=0;i<particleCount;i++){
-     var x=rand(-2.44,2.44),y=y0+rand(-.375,.375),color=baseColor(band);
-     if(band===1&&inAnyStar(x,y))continue;
-     var size=band===0?rand(1.55,3.15):rand(1.25,2.65);
-     var alpha=band===0?rand(.92,.99):rand(.82,.94);
-     pushPoint(x,y,rand(-.045,.045),color,size,alpha);
-    }
+   var particleCount=64000;
+   for(var i=0;i<particleCount;i++){
+    var x=rand(-2.44,2.44),y=y0+rand(-.375,.375),color=baseColor(band);
+    if(band===1&&inAnyStar(x,y))continue;
+    var sameAsGreen=band===0||band===2;
+    var size=sameAsGreen?rand(1.55,3.15):rand(1.25,2.65);
+    var alpha=sameAsGreen?rand(.92,.99):rand(.82,.94);
+    pushPoint(x,y,rand(-.045,.045),color,size,alpha);
    }
    for(var strand=0;strand<78;strand++){
     var phase=rand(0,TAU),base=y0+rand(-.33,.33),amp=rand(.018,.095),prev=null;
