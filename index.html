@@ -196,7 +196,18 @@ function startFallback(reason){
      var rowCount=Math.min(columns,particleCount-row*columns);
      var x=-2.44+(col+rand(.14,.86))/rowCount*4.88;
      var y=y0-.37+(row+rand(.14,.86))/rows*.74;
-     var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),cc.slice(),rand(3.0,4.8),Math.min(1,v+.08),band);
+     var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),cc.slice(),rand(.7,1.15),Math.min(.34,v*.26),band);
+    }
+    // Larger foreground grains sit between the fine dust particles.
+    var accentCount=3200;
+    var accentColumns=Math.ceil(Math.sqrt(accentCount*4.88/.74));
+    var accentRows=Math.ceil(accentCount/accentColumns);
+    for(var accent=0;accent<accentCount;accent++){
+     var accentRow=Math.floor(accent/accentColumns),accentCol=accent%accentColumns;
+     var accentRowCount=Math.min(accentColumns,accentCount-accentRow*accentColumns);
+     var ax=-2.44+(accentCol+rand(.12,.88))/accentRowCount*4.88;
+     var ay=y0-.37+(accentRow+rand(.12,.88))/accentRows*.74;
+     addPoint(ax,ay,rand(-.035,.035),cc.slice(),rand(5.8,7.2),rand(.86,.96),5);
     }
    }else{
     for(var i=0;i<particleCount;i++){
@@ -328,8 +339,20 @@ try{
      var rowCount=Math.min(columns,particleCount-row*columns);
      var x=-2.44+(col+rand(.14,.86))/rowCount*4.88;
      var y=y0-.375+(row+rand(.14,.86))/rows*.75;
-     var color=baseColor(band),size=rand(2.0,3.6),alpha=rand(.84,.94);
+     var color=baseColor(band),size=rand(.55,1.05),alpha=rand(.18,.30);
      pushPoint(x,y,rand(-.045,.045),color,size,alpha);
+    }
+    // A separate, more widely spaced layer keeps the large charcoal grains readable.
+    var accentCount=3200;
+    var accentColumns=Math.ceil(Math.sqrt(accentCount*4.88/.75));
+    var accentRows=Math.ceil(accentCount/accentColumns);
+    for(var accent=0;accent<accentCount;accent++){
+     var accentRow=Math.floor(accent/accentColumns),accentCol=accent%accentColumns;
+     var accentRowCount=Math.min(accentColumns,accentCount-accentRow*accentColumns);
+     var ax=-2.44+(accentCol+rand(.12,.88))/accentRowCount*4.88;
+     var ay=y0-.375+(accentRow+rand(.12,.88))/accentRows*.75;
+     var accentColor=baseColor(band);
+     pushPoint(ax,ay,rand(-.035,.035),accentColor,rand(3.0,4.2),rand(.82,.94));
     }
    }else{
     for(var i=0;i<particleCount;i++){
