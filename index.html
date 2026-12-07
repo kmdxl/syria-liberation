@@ -132,7 +132,7 @@ function startFallback(reason){
  var c=canvas.getContext("2d",{alpha:true});if(!c)return;
  var W=1,H=1,dpr=1,points=[],links=[],strands=[],t=0,last=performance.now(),mx=0,my=0,tx=0,ty=0;
  var fw=4.9,fh=2.35,stars=[starPolygon(-1.28,.392,.255,.112),starPolygon(0,.392,.255,.112),starPolygon(1.28,.392,.255,.112)];
- function col(band){if(band===0)return[92,255,148];if(band===1)return[238,244,250];return[48,56,68];}
+ function col(band){if(band===0)return[64,226,112];if(band===1)return[248,250,255];return[61,69,82];}
  function inAnyStar(x,y){for(var s=0;s<3;s++)if(pointInPolygon(x,y,stars[s]))return true;return false;}
  function addPoint(x,y,z,color,size,alpha,kind){points.push({x:x,y:y,z:z,color:color,size:size,alpha:alpha,kind:kind||0,sx:0,sy:0});}
  function makeScene(){
@@ -219,7 +219,7 @@ try{
  "vec3 q=vec3(ca*p.x+sa*p.z,p.y,-sa*p.x+ca*p.z);q=vec3(q.x,cb*q.y-sb*q.z,sb*q.y+cb*q.z);",
  "float depth=6.3-q.z;float focalX=uA<1.0?2.0*uA:3.05;float focalY=uA<1.0?2.45:3.05;",
  "gl_Position=vec4(q.x*focalX/uA,q.y*focalY,-q.z*.10,depth);",
- "gl_PointSize=aSize*uPS*(6.3/depth);vC=aC;vAlpha=aAlpha*(.78+.22*sin(uT*1.5+aSeed*17.0));vSeed=aSeed;vPoint=uPoint;}"
+ "gl_PointSize=aSize*uPS*(6.3/depth);vC=aC;vAlpha=aAlpha*(.88+.12*sin(uT*1.5+aSeed*17.0));vSeed=aSeed;vPoint=uPoint;}"
  ].join("\n");
  var fs=[
  "precision mediump float;varying vec3 vC;varying float vAlpha;varying float vSeed;varying float vPoint;",
@@ -249,11 +249,11 @@ try{
   }}return false;
  }
  var palettes=[
-  [[.055,.52,.16],[.09,.72,.24],[.14,.90,.32],[.035,.37,.11]],
-  [[.72,.79,.86],[.84,.89,.95],[.65,.73,.81],[.92,.95,.99]],
-  [[.018,.025,.035],[.045,.055,.070],[.075,.090,.110],[.025,.035,.048]]
+  [[.06,.62,.18],[.09,.78,.25],[.16,.96,.36],[.035,.48,.13]],
+  [[.82,.86,.91],[.95,.97,1.0],[.74,.81,.89],[.99,1.0,1.0]],
+  [[.055,.065,.08],[.10,.12,.14],[.15,.17,.19],[.075,.09,.11]]
  ];
- function baseColor(band){var p=palettes[band],pick=p[Math.floor(Math.random()*p.length)];return pick.map(function(v){return Math.min(1,v*rand(.75,1.2));});}
+ function baseColor(band){var p=palettes[band],pick=p[Math.floor(Math.random()*p.length)];return pick.map(function(v){return Math.min(1,v*rand(.88,1.10));});}
  function addParticles(){
   for(var band=0;band<3;band++){
    var y0=1.175-band*.783;
@@ -261,7 +261,7 @@ try{
     var x=rand(-2.44,2.44),y=y0+rand(-.375,.375),color=baseColor(band);
     if(band===1&&inAnyStar(x,y))continue;
     var size=band===2?rand(1.65,3.0):(band===0?rand(1.55,3.15):rand(1.25,2.65));
-    var alpha=band===2?rand(.74,.91):(band===0?rand(.82,.96):rand(.50,.70));
+    var alpha=band===2?rand(.84,.94):(band===0?rand(.92,.99):rand(.82,.94));
     pushPoint(x,y,rand(-.045,.045),color,size,alpha);
    }
    for(var strand=0;strand<78;strand++){
@@ -271,7 +271,7 @@ try{
      var x=-2.47+step/165*4.94;
      var y=base+Math.sin(x*1.55+phase)*amp+Math.sin(x*3.15+phase*1.75)*amp*.27;
      var z=rand(-.035,.035);
-     if(prev&&!(band===1&&nearAnyStar((prev.x+x)*.5,(prev.y+y)*.5)))pushLine(prev.x,prev.y,prev.z,x,y,z,c,rand(.11,.24));
+     if(prev&&!(band===1&&nearAnyStar((prev.x+x)*.5,(prev.y+y)*.5)))pushLine(prev.x,prev.y,prev.z,x,y,z,c,rand(.16,.29));
      prev={x:x,y:y,z:z};
     }
    }
