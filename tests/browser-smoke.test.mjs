@@ -6,6 +6,32 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pageUrl = pathToFileURL(resolve(root, "index.html")).href;
+
+async function measureFrameRate(page, durationMs = 1000) {
+  return page.evaluate((duration) => new Promise((resolve) => {
+    const intervals = [];
+    let start = 0;
+    let previous = 0;
+    function sample(timestamp) {
+      if (!start) start = timestamp;
+      if (previous) intervals.push(timestamp - previous);
+      previous = timestamp;
+      if (timestamp - start >= duration) {
+        const sorted = intervals.slice().sort((a, b) => a - b);
+        const percentile = (p) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))] || 0;
+        resolve({
+          frames: intervals.length,
+          fps: Number((intervals.length * 1000 / Math.max(1, timestamp - start)).toFixed(1)),
+          medianFrameMs: Number(percentile(0.5).toFixed(2)),
+          p95FrameMs: Number(percentile(0.95).toFixed(2)),
+        });
+        return;
+      }
+      requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  }), durationMs);
+}
 const browser = await chromium.launch({
   headless: true,
   args: [
@@ -50,6 +76,9 @@ test("WebGL scene starts, survives resize, and falls back after context loss", {
     height: document.getElementById("scene").height,
   }));
   assert.ok(portrait.width > 0 && portrait.height > 0);
+  const webglMetrics = await measureFrameRate(page);
+  console.log("WEBGL_FRAME_METRICS " + JSON.stringify(webglMetrics));
+  assert.ok(webglMetrics.frames > 5, "the WebGL page should continue animating");
 
   const canLoseContext = await page.evaluate(() => {
     const gl = document.getElementById("scene").getContext("webgl");
@@ -98,6 +127,9 @@ test("Canvas fallback starts cleanly when WebGL is unavailable and handles portr
     height: document.getElementById("fallback").height,
   }));
   assert.ok(portrait.width > 0 && portrait.height > 0);
+  const canvasMetrics = await measureFrameRate(page);
+  console.log("CANVAS_FRAME_METRICS " + JSON.stringify(canvasMetrics));
+  assert.ok(canvasMetrics.frames > 5, "the Canvas fallback should continue animating");
   assert.deepEqual(errors, [], "the Canvas fallback should not throw runtime errors");
   await page.close();
 });
