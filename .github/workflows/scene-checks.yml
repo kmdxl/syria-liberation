@@ -24,5 +24,9 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Run static smoke tests
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run static and browser smoke tests
         run: node --test
