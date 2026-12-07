@@ -132,7 +132,7 @@ function startFallback(reason){
  var c=canvas.getContext("2d",{alpha:true});if(!c)return;
  var W=1,H=1,dpr=1,points=[],links=[],strands=[],t=0,last=performance.now(),mx=0,my=0,tx=0,ty=0;
  var fw=4.9,fh=2.35,stars=[starPolygon(-1.28,.392,.255,.112),starPolygon(0,.392,.255,.112),starPolygon(1.28,.392,.255,.112)];
- function col(band){if(band===0)return[72,245,126];if(band===1)return[222,231,239];return[34,42,54];}
+ function col(band){if(band===0)return[92,255,148];if(band===1)return[238,244,250];return[48,56,68];}
  function inAnyStar(x,y){for(var s=0;s<3;s++)if(pointInPolygon(x,y,stars[s]))return true;return false;}
  function addPoint(x,y,z,color,size,alpha,kind){points.push({x:x,y:y,z:z,color:color,size:size,alpha:alpha,kind:kind||0,sx:0,sy:0});}
  function makeScene(){
@@ -249,9 +249,9 @@ try{
   }}return false;
  }
  var palettes=[
-  [[.035,.42,.13],[.065,.66,.20],[.10,.82,.29],[.02,.29,.085]],
-  [[.62,.69,.76],[.76,.82,.88],[.55,.63,.70],[.86,.90,.94]],
-  [[.009,.014,.020],[.025,.032,.045],[.045,.055,.070],[.012,.018,.028]]
+  [[.055,.52,.16],[.09,.72,.24],[.14,.90,.32],[.035,.37,.11]],
+  [[.72,.79,.86],[.84,.89,.95],[.65,.73,.81],[.92,.95,.99]],
+  [[.018,.025,.035],[.045,.055,.070],[.075,.090,.110],[.025,.035,.048]]
  ];
  function baseColor(band){var p=palettes[band],pick=p[Math.floor(Math.random()*p.length)];return pick.map(function(v){return Math.min(1,v*rand(.75,1.2));});}
  function addParticles(){
@@ -261,7 +261,7 @@ try{
     var x=rand(-2.44,2.44),y=y0+rand(-.375,.375),color=baseColor(band);
     if(band===1&&inAnyStar(x,y))continue;
     var size=band===2?rand(1.65,3.0):(band===0?rand(1.55,3.15):rand(1.25,2.65));
-    var alpha=band===2?rand(.68,.90):(band===0?rand(.76,.94):rand(.38,.62));
+    var alpha=band===2?rand(.74,.91):(band===0?rand(.82,.96):rand(.50,.70));
     pushPoint(x,y,rand(-.045,.045),color,size,alpha);
    }
    for(var strand=0;strand<78;strand++){
