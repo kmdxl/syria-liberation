@@ -132,7 +132,8 @@ function startFallback(reason){
  var c=canvas.getContext("2d",{alpha:true});if(!c)return;
  var W=1,H=1,dpr=1,points=[],links=[],strands=[],t=0,last=performance.now(),mx=0,my=0,tx=0,ty=0;
  var fw=4.9,fh=2.35,stars=[starPolygon(-1.28,.392,.255,.112),starPolygon(0,.392,.255,.112),starPolygon(1.28,.392,.255,.112)];
- function col(band){if(band===0)return[91,255,155];if(band===1)return[248,252,255];return[42,49,60];}
+ function col(band){if(band===0)return[72,245,126];if(band===1)return[222,231,239];return[34,42,54];}
+ function inAnyStar(x,y){for(var s=0;s<3;s++)if(pointInPolygon(x,y,stars[s]))return true;return false;}
  function addPoint(x,y,z,color,size,alpha,kind){points.push({x:x,y:y,z:z,color:color,size:size,alpha:alpha,kind:kind||0,sx:0,sy:0});}
  function makeScene(){
   points=[];links=[];strands=[];
@@ -140,7 +141,7 @@ function startFallback(reason){
    var y0=1.175-band*.783,cc=col(band);
    for(var i=0;i<18500;i++){
     var x=rand(-2.44,2.44),y=y0+rand(-.37,.37),color=cc.slice();
-    if(band===1)for(var si=0;si<3;si++)if(pointInPolygon(x,y,stars[si])){color=[255,42,60];break;}
+    if(band===1&&inAnyStar(x,y))continue;
     var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),color,rand(1.45,3.25),Math.min(1,v+.08),band);
    }
    for(var r=0;r<34;r++){
@@ -149,7 +150,7 @@ function startFallback(reason){
      var x=-2.46+step/145*4.92;
      var y=base+Math.sin(x*1.55+phase)*amp+Math.sin(x*3.3+phase*1.8)*amp*.28;
      var p={x:x,y:y,z:rand(-.015,.015),color:cc.slice(),alpha:rand(.12,.42)};
-     if(prev)strands.push([prev,p]);prev=p;
+     if(prev&&!(band===1&&inAnyStar((prev.x+x)*.5,(prev.y+y)*.5)))strands.push([prev,p]);prev=p;
     }
    }
   }
@@ -159,7 +160,7 @@ function startFallback(reason){
   }
   for(var si=0;si<3;si++){
    var poly=stars[si],made=0;
-   while(made<3500){var x=rand(poly[0][0]-.27,poly[0][0]+.27),y=rand(.392-.27,.392+.27);if(pointInPolygon(x,y,poly)){addPoint(x,y,.075,[255,24,42],rand(2.1,4.0),1,3);made++;}}
+   while(made<9000){var x=rand(poly[0][0]-.27,poly[0][0]+.27),y=rand(.392-.27,.392+.27);if(pointInPolygon(x,y,poly)){addPoint(x,y,.075,[255,4,12],rand(2.3,4.2),1,3);made++;}}
   }
  }
  function resize(){dpr=Math.min(devicePixelRatio||1,1.6);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);c.setTransform(dpr,0,0,dpr,0,0);}
@@ -230,25 +231,37 @@ try{
  gl.useProgram(program);
  var loc={p:gl.getAttribLocation(program,"aP"),c:gl.getAttribLocation(program,"aC"),size:gl.getAttribLocation(program,"aSize"),alpha:gl.getAttribLocation(program,"aAlpha"),seed:gl.getAttribLocation(program,"aSeed")};
  var uni={t:gl.getUniformLocation(program,"uT"),a:gl.getUniformLocation(program,"uA"),ps:gl.getUniformLocation(program,"uPS"),m:gl.getUniformLocation(program,"uM"),point:gl.getUniformLocation(program,"uPoint")};
- var pointData=[],lineData=[],fw=4.9,fh=2.35,stars=[starPolygon(-1.28,.392,.255,.112),starPolygon(0,.392,.255,.112),starPolygon(1.28,.392,.255,.112)];
+ var pointData=[],lineData=[],starData=[],starLineData=[],fw=4.9,fh=2.35,stars=[starPolygon(-1.28,.392,.255,.112),starPolygon(0,.392,.255,.112),starPolygon(1.28,.392,.255,.112)];
  function pushPoint(x,y,z,color,size,alpha){pointData.push(x,y,z,color[0],color[1],color[2],size,alpha,Math.random());}
  function pushLine(x1,y1,z1,x2,y2,z2,color,alpha){
   for(var side=0;side<2;side++){var x=side?x2:x1,y=side?y2:y1,z=side?z2:z1;lineData.push(x,y,z,color[0],color[1],color[2],1,alpha,Math.random());}
  }
+ function pushStarPoint(x,y,z,color,size,alpha){starData.push(x,y,z,color[0],color[1],color[2],size,alpha,Math.random());}
+ function pushStarLine(x1,y1,z1,x2,y2,z2,color,alpha){
+  for(var side=0;side<2;side++){var x=side?x2:x1,y=side?y2:y1,z=side?z2:z1;starLineData.push(x,y,z,color[0],color[1],color[2],1,alpha,Math.random());}
+ }
+ function inAnyStar(x,y){for(var s=0;s<3;s++)if(pointInPolygon(x,y,stars[s]))return true;return false;}
+ function nearAnyStar(x,y){
+  if(inAnyStar(x,y))return true;
+  for(var s=0;s<3;s++){var p=stars[s];for(var j=0;j<p.length;j++){
+   var a=p[j],b=p[(j+1)%p.length],dx=b[0]-a[0],dy=b[1]-a[1],q=((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy);
+   q=Math.max(0,Math.min(1,q));var ex=x-(a[0]+q*dx),ey=y-(a[1]+q*dy);if(ex*ex+ey*ey<.0012)return true;
+  }}return false;
+ }
  var palettes=[
-  [[.12,.72,.34],[.20,1,.54],[.42,1,.68],[.07,.48,.26]],
-  [[.88,.94,1],[1,1,1],[.76,.86,.94],[1,1,1]],
-  [[.14,.17,.22],[.20,.23,.29],[.29,.32,.39],[.105,.13,.17]]
+  [[.035,.42,.13],[.065,.66,.20],[.10,.82,.29],[.02,.29,.085]],
+  [[.62,.69,.76],[.76,.82,.88],[.55,.63,.70],[.86,.90,.94]],
+  [[.009,.014,.020],[.025,.032,.045],[.045,.055,.070],[.012,.018,.028]]
  ];
  function baseColor(band){var p=palettes[band],pick=p[Math.floor(Math.random()*p.length)];return pick.map(function(v){return Math.min(1,v*rand(.75,1.2));});}
  function addParticles(){
   for(var band=0;band<3;band++){
    var y0=1.175-band*.783;
    for(var i=0;i<64000;i++){
-    var x=rand(-2.44,2.44),y=y0+rand(-.375,.375),color=baseColor(band),isStar=false;
-    if(band===1)for(var s=0;s<3;s++)if(pointInPolygon(x,y,stars[s])){isStar=true;break;}
-    if(isStar)color=[rand(.92,1),rand(.025,.10),rand(.035,.12)];
-    var size=isStar?rand(2.2,4.1):(band===2?rand(1.8,3.5):rand(1.65,3.45)),alpha=isStar?1:(band===2?rand(.82,1):rand(.72,1));
+    var x=rand(-2.44,2.44),y=y0+rand(-.375,.375),color=baseColor(band);
+    if(band===1&&inAnyStar(x,y))continue;
+    var size=band===2?rand(1.65,3.0):(band===0?rand(1.55,3.15):rand(1.25,2.65));
+    var alpha=band===2?rand(.68,.90):(band===0?rand(.76,.94):rand(.38,.62));
     pushPoint(x,y,rand(-.045,.045),color,size,alpha);
    }
    for(var strand=0;strand<78;strand++){
@@ -258,7 +271,7 @@ try{
      var x=-2.47+step/165*4.94;
      var y=base+Math.sin(x*1.55+phase)*amp+Math.sin(x*3.15+phase*1.75)*amp*.27;
      var z=rand(-.035,.035);
-     if(prev)pushLine(prev.x,prev.y,prev.z,x,y,z,c,rand(.20,.46));
+     if(prev&&!(band===1&&nearAnyStar((prev.x+x)*.5,(prev.y+y)*.5)))pushLine(prev.x,prev.y,prev.z,x,y,z,c,rand(.11,.24));
      prev={x:x,y:y,z:z};
     }
    }
@@ -266,14 +279,14 @@ try{
  }
  function addStars(){
   for(var s=0;s<3;s++){
-   var poly=stars[s],count=7500,made=0;
+   var poly=stars[s],count=11000,made=0;
    while(made<count){
     var x=rand(poly[0][0]-.28,poly[0][0]+.28),y=rand(.392-.28,.392+.28);
-    if(pointInPolygon(x,y,poly)){pushPoint(x,y,.075,[1,rand(.025,.10),rand(.035,.12)],rand(2.0,4.0),1);made++;}
+    if(pointInPolygon(x,y,poly)){pushStarPoint(x,y,.085,[1,rand(.008,.025),rand(.012,.035)],rand(2.2,4.2),1);made++;}
    }
    for(var j=0;j<poly.length;j++){
     var a=poly[j],b=poly[(j+1)%poly.length];
-    pushLine(a[0],a[1],.06,b[0],b[1],.06,[1,.10,.14],.55);
+    pushStarLine(a[0],a[1],.09,b[0],b[1],.09,[1,.015,.025],.92);
    }
   }
  }
@@ -297,7 +310,7 @@ try{
  function makeBuffer(data){
   var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return b;
  }
- var pointBuffer=makeBuffer(pointData),lineBuffer=makeBuffer(lineData);
+ var pointBuffer=makeBuffer(pointData),lineBuffer=makeBuffer(lineData),starBuffer=makeBuffer(starData),starOutlineBuffer=makeBuffer(starLineData);
  function bind(buffer){
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,stride*4,0);
@@ -320,10 +333,12 @@ try{
   var dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!paused)time+=dt;
   pointer.x+=(pointer.tx-pointer.x)*.045;pointer.y+=(pointer.ty-pointer.y)*.045;
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform1f(uni.t,time);gl.uniform2f(uni.m,pointer.x,pointer.y);
   gl.uniform1f(uni.point,0);bind(lineBuffer);gl.drawArrays(gl.LINES,0,lineData.length/stride);
   gl.uniform1f(uni.point,1);bind(pointBuffer);gl.drawArrays(gl.POINTS,0,pointData.length/stride);
+  gl.uniform1f(uni.point,0);bind(starOutlineBuffer);gl.drawArrays(gl.LINES,0,starLineData.length/stride);
+  gl.uniform1f(uni.point,1);bind(starBuffer);gl.drawArrays(gl.POINTS,0,starData.length/stride);
   requestAnimationFrame(render);
  }
  requestAnimationFrame(render);
