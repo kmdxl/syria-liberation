@@ -58,9 +58,8 @@ test("WebGL scene starts, survives resize, and falls back after context loss", {
     extension.loseContext();
     return true;
   });
-  if (canLoseContext) {
-    await page.waitForSelector("#fallback", { timeout: 15000 });
-  }
+  assert.equal(canLoseContext, true, "SwiftShader Chromium should expose WEBGL_lose_context");
+  await page.waitForSelector("#fallback", { timeout: 15000 });
 
   assert.deepEqual(errors, [], "the WebGL page should not throw runtime errors");
   await page.close();
