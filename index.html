@@ -59,12 +59,13 @@ function startFallback(reason){
   if(xx<cols)links.push(index,index+1);
   if(yy<rows)links.push(index,index+cols+1);
  }
- var w=1,h=1,dpr=1,mouseX=0,mouseY=0,targetX=0,targetY=0,t=0,last=performance.now();
+ var w=1,h=1,dpr=1,mouseX=0,mouseY=0,targetX=0,targetY=0,t=0,last=performance.now(),paused=false;
  function resize(){dpr=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
  addEventListener("resize",resize,{passive:true});resize();
  addEventListener("pointermove",function(e){targetX=e.clientX/w*2-1;targetY=e.clientY/h*2-1;},{passive:true});
+ addEventListener("keydown",function(e){if(e.code==="Space"&&!e.repeat){paused=!paused;e.preventDefault();}});
  function frame(now){
-  var dt=Math.min(.04,(now-last)/1000);last=now;t+=dt;mouseX+=(targetX-mouseX)*.045;mouseY+=(targetY-mouseY)*.045;
+  var dt=Math.min(.04,(now-last)/1000);last=now;if(!paused)t+=dt;mouseX+=(targetX-mouseX)*.045;mouseY+=(targetY-mouseY)*.045;
   var yaw=mouseX*.34+.035*Math.sin(t*.22),pitch=-mouseY*.2+.025*Math.sin(t*.17);
   var cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch);
   var scale=Math.min(w*.67/fw,h*.39/fh),centerX=w*.5,centerY=h*.56;
