@@ -33,7 +33,7 @@ test("Canvas fallback preserves the same black and green particle count and size
 
 test("Canvas fallback uses WebGL-equivalent projection for particles and filaments", () => {
   assert.match(html, /function projectPoint\(point,ca,sa,cb,sb,focalX,focalY\)/);
-  assert.match(html, /var focalX=aspect<1\?2\.0\*aspect:3\.05,focalY=aspect<1\?2\.45:3\.05/);
+  assert.match(html, /var aspect=W\/H,focalX=aspect<1\?2\.0\*aspect:3\.05,focalY=aspect<1\?2\.45:3\.05/);
   assert.match(html, /var perspective=6\.3\/\(6\.3-depth\)/);
   assert.match(html, /projectPoint\(a,ca,sa,cb,sb,focalX,focalY\)/);
   assert.match(html, /projectPoint\(b,ca,sa,cb,sb,focalX,focalY\)/);
@@ -55,6 +55,7 @@ test("WebGL context loss activates Canvas fallback", () => {
   assert.match(html, /webglcontextlost/);
   assert.match(html, /startFallback\("WebGL context lost"\)/);
   assert.match(html, /if\(fallbackStarted\)return/);
+  assert.match(html, /var TAU=Math\.PI\*2,fallbackStarted=false;/);
 });
 
 test("public entry page does not include local fullscreen launcher behavior", () => {
