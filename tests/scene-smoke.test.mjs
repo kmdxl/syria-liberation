@@ -14,7 +14,7 @@ test("entry page has the expected scene layers", () => {
 test("both embedded JavaScript blocks parse", () => {
   assert.equal(scripts.length, 2, "expected the background and scene scripts");
   for (const [index, script] of scripts.entries()) {
-    assert.doesNotThrow(() => new Function(script), \`script block \${index + 1}\`);
+    assert.doesNotThrow(() => new Function(script), "script block " + (index + 1));
   }
 });
 
@@ -37,6 +37,11 @@ test("Canvas fallback uses WebGL-equivalent projection for particles and filamen
   assert.match(html, /var perspective=6\.3\/\(6\.3-depth\)/);
   assert.match(html, /projectPoint\(a,ca,sa,cb,sb,focalX,focalY\)/);
   assert.match(html, /projectPoint\(b,ca,sa,cb,sb,focalX,focalY\)/);
+  assert.match(html, /nearAnyStar\(\(prev\.x\+x\)\*\.5,\(prev\.y\+y\)\*\.5\)/);
+});
+
+test("the black stripe atmosphere is positioned behind the projected black band", () => {
+  assert.match(html, /var centerY=h\*\.5\+projection\*\.391/);
 });
 
 test("fireworks use a frame-rate independent simulation step", () => {
