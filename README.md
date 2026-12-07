@@ -13,7 +13,9 @@ The environment uses a deep-space palette, subtle nebula clouds, distant star du
 - Dense WebGL particle field (64,000 base particles per stripe), flowing light filaments, and a separate saturated-red layer for the three stars.
 - White particles and filaments are cleared from inside the star shapes; normal alpha compositing preserves the green, white, and black color balance.
 - Independent Canvas 2D cosmic background and fireworks engine.
-- Canvas 2D fallback for browsers where WebGL is unavailable, with a lower-cost but denser particle field.
+- Canvas 2D fallback for browsers where WebGL is unavailable, with 18,500 particles per stripe and the same black/green particle size and opacity settings.
+- Canvas fallback mirrors the WebGL perspective and portrait/landscape framing; it also activates after WebGL context loss.
+- Fireworks use time-based motion so their speed is consistent across common display refresh rates.
 - Pointer movement subtly changes the viewing angle.
 - Press **Space** to pause or resume the flag animation. Fireworks and the cosmic background continue independently.
 
