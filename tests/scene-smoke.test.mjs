@@ -26,7 +26,12 @@ test("WebGL black particles share green particle specifications", () => {
 });
 
 test("Canvas fallback preserves the same black and green particle count and size", () => {
-  assert.match(html, /var particleCount=18500;/);
+  assert.match(html, /var particleCount=band===1\?8000:18500;/);
+  assert.match(html, /var batches=\[\[\],\[\],\[\],\[\],\[\],\[\]\]/);
+  assert.match(html, /function drawBatch\(index,color,alpha\)/);
+  assert.match(html, /drawBatch\(0,"rgb\(64,226,112\)",\.94\)/);
+  assert.match(html, /drawBatch\(2,"rgb\(18,21,24\)",\.94\)/);
+  assert.match(html, /drawBatch\(5,"rgb\(255,4,12\)",1\)/);
   assert.match(html, /addPoint\(x,y,rand\(-\.045,\.045\),color,rand\(1\.45,3\.25\),Math\.min\(1,v\+\.08\),band\)/);
   assert.match(html, /return\[24,28,32\]/);
 });
