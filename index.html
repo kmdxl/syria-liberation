@@ -11,27 +11,7 @@
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#03040a}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #cosmos{z-index:0;pointer-events:none}
-#flag-atmosphere{
- position:fixed;z-index:1;left:50%;top:64%;
- width:min(90vw,1320px);height:min(25vh,260px);
- transform:translate(-50%,-50%);pointer-events:none;opacity:.92;
- background:
-  radial-gradient(ellipse 66% 56% at 50% 50%,rgba(132,148,171,.21) 0%,rgba(92,109,135,.115) 39%,rgba(54,68,90,.045) 68%,transparent 100%),
-  radial-gradient(ellipse 47% 31% at 50% 10%,rgba(190,205,224,.075) 0%,transparent 78%),
-  radial-gradient(ellipse 52% 30% at 50% 90%,rgba(116,136,164,.065) 0%,transparent 80%);
- animation:atmosphereBreath 8s ease-in-out infinite;
-}
-#flag-atmosphere::before,#flag-atmosphere::after{
- content:"";position:absolute;left:7%;width:86%;height:1.5px;
- background:linear-gradient(90deg,transparent 0%,rgba(190,207,229,.035) 9%,transparent 19%,rgba(190,207,229,.12) 35%,rgba(190,207,229,.035) 46%,transparent 57%,rgba(190,207,229,.095) 74%,transparent 87%,rgba(190,207,229,.04) 94%,transparent 100%);
- filter:blur(1.2px);opacity:.66;
-}
-#flag-atmosphere::before{top:10%}
-#flag-atmosphere::after{
- bottom:9%;
- background:linear-gradient(90deg,transparent 0%,rgba(190,207,229,.025) 11%,rgba(190,207,229,.08) 25%,transparent 37%,rgba(190,207,229,.11) 53%,transparent 66%,rgba(190,207,229,.055) 82%,transparent 100%);
-}
-#scene,#fallback{z-index:2;pointer-events:none}
+#scene,#fallback{z-index:1;pointer-events:none}
 @keyframes atmosphereBreath{
  0%,100%{opacity:.82;transform:translate(-50%,-50%) scale(.985)}
  50%{opacity:.98;transform:translate(-50%,-50%) scale(1.015)}
@@ -45,13 +25,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
  animation:dateGlow 5.2s ease-in-out infinite
 }
 @keyframes dateGlow{0%,100%{opacity:.78}50%{opacity:1;text-shadow:0 0 16px rgba(240,246,255,.62),0 0 42px rgba(168,196,255,.30)}}
-@media(orientation:portrait){#flag-atmosphere{top:65%;width:92vw;height:min(19vh,175px)}.date{top:calc(27% - 35px);left:59%;font-size:clamp(15px,3.1vw,22px);letter-spacing:.13em}}
-@media(prefers-reduced-motion:reduce){.date,#flag-atmosphere{animation:none}}
+@media(orientation:portrait){.date{top:calc(27% - 35px);left:59%;font-size:clamp(15px,3.1vw,22px);letter-spacing:.13em}}
+@media(prefers-reduced-motion:reduce){.date{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="cosmos" aria-hidden="true"></canvas>
-<div id="flag-atmosphere" aria-hidden="true"></div>
 <canvas id="scene" aria-label="Syrian flag made from flowing cosmic light particles"></canvas>
 <div class="date" aria-label="8/12/2024">8/12/2024</div>
 <script>
@@ -82,6 +61,49 @@ function drawNebula(){
   g.addColorStop(0,colors[n.hue]);g.addColorStop(.42,colors[n.hue].replace(/[\d.]+\)$/,".055)"));g.addColorStop(1,"rgba(0,0,0,0)");
   ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
  }
+}
+function drawBlackStripeAtmosphere(){
+ // Match the projected position and width of the WebGL flag's bottom stripe.
+ var portrait=h>w,aspect=w/h,focalY=portrait?2.45:3.05,focalX=portrait?2*aspect:3.05;
+ var halfW=(w*.5)*(2.45*focalX/(aspect*6.3));
+ var projection=h*.5*focalY/6.3;
+ var centerY=h*(portrait?.58:.55)+projection*.391;
+ var halfBand=projection*.375;
+ ctx.save();
+ ctx.globalCompositeOperation="screen";
+ ctx.translate(w*.5,centerY);
+ ctx.scale(halfW*1.30,halfBand*2.75);
+ var fog=ctx.createRadialGradient(0,0,0,0,0,1);
+ fog.addColorStop(0,"rgba(150,165,188,.48)");
+ fog.addColorStop(.28,"rgba(119,137,163,.38)");
+ fog.addColorStop(.58,"rgba(79,96,122,.19)");
+ fog.addColorStop(1,"rgba(48,62,84,0)");
+ ctx.fillStyle=fog;
+ ctx.fillRect(-1.25,-1.25,2.5,2.5);
+ ctx.restore();
+ // Faint broken silver reflections sit just outside the stripe boundaries.
+ ctx.save();
+ ctx.globalCompositeOperation="screen";
+ ctx.lineWidth=Math.max(1,Math.min(2.2,h*.0017));
+ ctx.shadowBlur=Math.max(5,h*.012);
+ ctx.shadowColor="rgba(183,204,229,.36)";
+ for(var edge=-1;edge<=1;edge+=2){
+  var y=centerY+edge*halfBand*1.045;
+  var sheen=ctx.createLinearGradient(w*.5-halfW,0,w*.5+halfW,0);
+  sheen.addColorStop(0,"rgba(205,219,238,0)");
+  sheen.addColorStop(.12,"rgba(205,219,238,.12)");
+  sheen.addColorStop(.31,"rgba(205,219,238,.025)");
+  sheen.addColorStop(.52,"rgba(205,219,238,.17)");
+  sheen.addColorStop(.69,"rgba(205,219,238,.035)");
+  sheen.addColorStop(.86,"rgba(205,219,238,.12)");
+  sheen.addColorStop(1,"rgba(205,219,238,0)");
+  ctx.strokeStyle=sheen;
+  ctx.beginPath();
+  ctx.moveTo(w*.5-halfW*.94,y);
+  ctx.lineTo(w*.5+halfW*.94,y);
+  ctx.stroke();
+ }
+ ctx.restore();
 }
 function drawStars(){
  for(var i=0;i<stars.length;i++){
@@ -135,7 +157,7 @@ function fireworks(dt,now){
 function frame(now){
  var dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;clock+=dt;
  ctx.fillStyle="rgba(2,4,10,.34)";ctx.fillRect(0,0,w,h);
- drawNebula();drawStars();fireworks(dt,now);
+ drawNebula();drawBlackStripeAtmosphere();drawStars();fireworks(dt,now);
  requestAnimationFrame(frame);
 }
 addEventListener("resize",function(){resize();initSpace();},{passive:true});resize();initSpace();
@@ -152,7 +174,7 @@ function starPolygon(cx,cy,outer,inner){var p=[];for(var i=0;i<10;i++){var r=i%2
 function startFallback(reason){
  console.warn("WebGL unavailable; starting organic canvas scene.",reason||"");
  var canvas=document.createElement("canvas");canvas.id="fallback";
- canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none";
+ canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none";
  document.body.insertBefore(canvas,document.querySelector(".date"));
  var c=canvas.getContext("2d",{alpha:true});if(!c)return;
  var W=1,H=1,dpr=1,points=[],links=[],strands=[],t=0,last=performance.now(),mx=0,my=0,tx=0,ty=0;
