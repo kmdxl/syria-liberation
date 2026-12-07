@@ -10,7 +10,8 @@ The environment uses a deep-space palette, subtle nebula clouds, distant star du
 
 ## Scene systems
 
-- Dense WebGL particle field (64,000 base particles per stripe) and flowing light filaments for the flag.
+- Dense WebGL particle field (64,000 base particles per stripe), flowing light filaments, and a separate saturated-red layer for the three stars.
+- White particles and filaments are cleared from inside the star shapes; normal alpha compositing preserves the green, white, and black color balance.
 - Independent Canvas 2D cosmic background and fireworks engine.
 - Canvas 2D fallback for browsers where WebGL is unavailable, with a lower-cost but denser particle field.
 - Pointer movement subtly changes the viewing angle.
