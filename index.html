@@ -187,10 +187,23 @@ function startFallback(reason){
   for(var band=0;band<3;band++){
    var y0=1.175-band*.783,cc=col(band);
    var particleCount=band===2?20800:18500;
-   for(var i=0;i<particleCount;i++){
-    var x=rand(-2.44,2.44),y=y0+rand(-.37,.37),color=cc.slice();
-    if(band===1&&inAnyStar(x,y))continue;
-    var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),color,rand(1.45,3.25),Math.min(1,v+.08),band);
+   if(band===2){
+    // Use the same even-coverage distribution in the Canvas fallback.
+    var columns=Math.ceil(Math.sqrt(particleCount*4.88/.74));
+    var rows=Math.ceil(particleCount/columns);
+    for(var i=0;i<particleCount;i++){
+     var row=Math.floor(i/columns),col=i%columns;
+     var rowCount=Math.min(columns,particleCount-row*columns);
+     var x=-2.44+(col+rand(.14,.86))/rowCount*4.88;
+     var y=y0-.37+(row+rand(.14,.86))/rows*.74;
+     var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),cc.slice(),rand(1.45,3.25),Math.min(1,v+.08),band);
+    }
+   }else{
+    for(var i=0;i<particleCount;i++){
+     var x=rand(-2.44,2.44),y=y0+rand(-.37,.37),color=cc.slice();
+     if(band===1&&inAnyStar(x,y))continue;
+     var v=rand(.66,1.22);addPoint(x,y,rand(-.045,.045),color,rand(1.45,3.25),Math.min(1,v+.08),band);
+    }
    }
    for(var r=0;r<34;r++){
     var phase=rand(0,TAU),base=y0+rand(-.32,.32),amp=rand(.018,.105),prev=null;
@@ -306,12 +319,26 @@ try{
   for(var band=0;band<3;band++){
    var y0=1.175-band*.783;
    var particleCount=band===2?72000:64000;
-   for(var i=0;i<particleCount;i++){
-    var x=rand(-2.44,2.44),y=y0+rand(-.375,.375),color=baseColor(band);
-    if(band===1&&inAnyStar(x,y))continue;
-    var size=band===2?rand(1.65,3.0):(band===0?rand(1.55,3.15):rand(1.25,2.65));
-    var alpha=band===2?rand(.84,.94):(band===0?rand(.92,.99):rand(.82,.94));
-    pushPoint(x,y,rand(-.045,.045),color,size,alpha);
+   if(band===2){
+    // Jittered 2D cells give the dark band even coverage instead of random clumps.
+    var columns=Math.ceil(Math.sqrt(particleCount*4.88/.75));
+    var rows=Math.ceil(particleCount/columns);
+    for(var i=0;i<particleCount;i++){
+     var row=Math.floor(i/columns),col=i%columns;
+     var rowCount=Math.min(columns,particleCount-row*columns);
+     var x=-2.44+(col+rand(.14,.86))/rowCount*4.88;
+     var y=y0-.375+(row+rand(.14,.86))/rows*.75;
+     var color=baseColor(band),size=rand(1.65,3.0),alpha=rand(.84,.94);
+     pushPoint(x,y,rand(-.045,.045),color,size,alpha);
+    }
+   }else{
+    for(var i=0;i<particleCount;i++){
+     var x=rand(-2.44,2.44),y=y0+rand(-.375,.375),color=baseColor(band);
+     if(band===1&&inAnyStar(x,y))continue;
+     var size=band===0?rand(1.55,3.15):rand(1.25,2.65);
+     var alpha=band===0?rand(.92,.99):rand(.82,.94);
+     pushPoint(x,y,rand(-.045,.045),color,size,alpha);
+    }
    }
    for(var strand=0;strand<78;strand++){
     var phase=rand(0,TAU),base=y0+rand(-.33,.33),amp=rand(.018,.095),prev=null;
