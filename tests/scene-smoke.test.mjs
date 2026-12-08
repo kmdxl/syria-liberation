@@ -26,7 +26,7 @@ test("WebGL black particles share green particle specifications", () => {
 });
 
 test("Canvas fallback preserves the same black and green particle count and size", () => {
-  assert.ok(html.includes("var particleCount=band===1?1200:3600;"));
+  assert.ok(html.includes("var particleCount=band===1?600:1800;"));
   assert.match(html, /var batches=\[\[\],\[\],\[\],\[\],\[\],\[\]\]/);
   assert.match(html, /function drawBatch\(index,color,alpha\)/);
   assert.match(html, /drawBatch\(0,"rgb\(64,226,112\)",\.94\)/);
